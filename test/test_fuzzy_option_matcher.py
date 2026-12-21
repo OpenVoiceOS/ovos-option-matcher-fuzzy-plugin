@@ -8,7 +8,7 @@ import os
 import pytest
 from unittest.mock import patch
 from ovos_option_matcher_fuzzy import (FuzzyOptionMatcherPlugin, _LOCALE_DIR, _best_lang,
-                                       _load_last_vocab, _load_position_vocab, _read_voc)
+                                       _load_last_vocab, _read_voc)
 
 OPTIONS = ["play jazz music", "play rock music", "play classical music"]
 SIMPLE = ["alpha", "beta", "gamma", "delta", "epsilon"]
