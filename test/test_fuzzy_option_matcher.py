@@ -4,8 +4,8 @@
 """Unit tests for FuzzyOptionMatcherPlugin."""
 
 import pytest
-from ovos_option_matcher_fuzzy import FuzzyOptionMatcherPlugin, _load_last_vocab
-
+from unittest.mock import patch
+from ovos_option_matcher_fuzzy import FuzzyOptionMatcherPlugin, _best_lang, _load_last_vocab
 
 OPTIONS = ["play jazz music", "play rock music", "play classical music"]
 SIMPLE = ["alpha", "beta", "gamma", "delta", "epsilon"]
@@ -197,3 +197,43 @@ def test_entry_point_registered():
     assert "ovos-option-matcher-fuzzy-plugin" in plugins, (
         f"Not found in OPM. Found: {list(plugins.keys())}"
     )
+
+
+# --- Locale resolution: a bare tag is its default region ---
+# The default region is where the language first appeared and is still
+# spoken: English is en-GB and Portuguese is pt-PT.
+
+def test_bare_pt_resolves_to_pt_pt():
+    assert _best_lang("pt") == "pt-PT"
+
+
+def test_bare_pt_reads_the_pt_pt_vocab(tmp_path):
+    for lang, word in (("pt-PT", "europeu"), ("pt-BR", "brasileiro")):
+        (tmp_path / lang).mkdir()
+        (tmp_path / lang / "last.voc").write_text(f"{word}\n", encoding="utf-8")
+    with patch("ovos_option_matcher_fuzzy._LOCALE_DIR", str(tmp_path)), \
+            patch("ovos_option_matcher_fuzzy._available_langs",
+                  return_value=["pt-BR", "pt-PT"]):
+        assert _load_last_vocab("pt") == {"europeu"}
+
+
+@pytest.mark.parametrize("lang", ["pt", "pt-PT", "pt-BR"])
+def test_match_last_portuguese(matcher, lang):
+    assert matcher.match_option("o último", ["vermelho", "azul", "verde"], lang=lang) == "verde"
+
+
+def test_bare_en_prefers_en_gb_over_en_us():
+    with patch("ovos_option_matcher_fuzzy._available_langs",
+               return_value=["en-US", "en-GB"]):
+        assert _best_lang("en") == "en-GB"
+
+
+def test_bare_en_uses_en_us_when_it_is_the_only_english():
+    assert _best_lang("en") == "en-US"
+
+
+def test_regional_tag_keeps_its_own_region():
+    assert _best_lang("pt-br") == "pt-BR"
+    with patch("ovos_option_matcher_fuzzy._available_langs",
+               return_value=["en-GB", "en-US"]):
+        assert _best_lang("en-us") == "en-US"
