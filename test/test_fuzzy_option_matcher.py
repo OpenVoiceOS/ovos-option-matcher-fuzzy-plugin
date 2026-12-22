@@ -3,12 +3,9 @@
 
 """Unit tests for FuzzyOptionMatcherPlugin."""
 
-import os
-
 import pytest
 from unittest.mock import patch
-from ovos_option_matcher_fuzzy import (FuzzyOptionMatcherPlugin, _LOCALE_DIR, _best_lang,
-                                       _load_last_vocab, _read_voc)
+from ovos_option_matcher_fuzzy import FuzzyOptionMatcherPlugin, _best_lang, _load_last_vocab
 
 OPTIONS = ["play jazz music", "play rock music", "play classical music"]
 SIMPLE = ["alpha", "beta", "gamma", "delta", "epsilon"]
@@ -210,11 +207,19 @@ def test_bare_pt_resolves_to_pt_pt():
     assert _best_lang("pt") == "pt-PT"
 
 
-def test_bare_pt_reads_the_pt_pt_vocab():
-    pt_pt = _read_voc(os.path.join(_LOCALE_DIR, "pt-PT", "last.voc"))
-    pt_br = _read_voc(os.path.join(_LOCALE_DIR, "pt-BR", "last.voc"))
-    assert pt_pt != pt_br
-    assert _load_last_vocab("pt") == pt_pt
+def test_bare_pt_reads_the_pt_pt_vocab(tmp_path):
+    for lang, word in (("pt-PT", "europeu"), ("pt-BR", "brasileiro")):
+        (tmp_path / lang).mkdir()
+        (tmp_path / lang / "last.voc").write_text(f"{word}\n", encoding="utf-8")
+    with patch("ovos_option_matcher_fuzzy._LOCALE_DIR", str(tmp_path)), \
+            patch("ovos_option_matcher_fuzzy._available_langs",
+                  return_value=["pt-BR", "pt-PT"]):
+        assert _load_last_vocab("pt") == {"europeu"}
+
+
+@pytest.mark.parametrize("lang", ["pt", "pt-PT", "pt-BR"])
+def test_match_last_portuguese(matcher, lang):
+    assert matcher.match_option("o último", ["vermelho", "azul", "verde"], lang=lang) == "verde"
 
 
 def test_bare_en_prefers_en_gb_over_en_us():
