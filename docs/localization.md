@@ -68,7 +68,7 @@ Results are cached per language tag in memory (`lru_cache`) so file I/O only hap
 
 5. Check that numtag reads number words in the language. If it does not, the fix goes to numtag.
 
-6. Submit a PR or contribute via [OVOS GitLocalize](https://gitlocalize.com/openvoiceos).
+6. Submit a PR or contribute via [OVOS Localize](https://openvoiceos.github.io/ovos-localize/).
 
 ---
 

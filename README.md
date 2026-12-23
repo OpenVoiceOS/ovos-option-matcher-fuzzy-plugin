@@ -89,7 +89,7 @@ Last-word vocab is provided for the languages below. numtag reads numbers in eac
 | `sv-SE` | Swedish |
 
 Falls back to the language prefix (`de-DE` → `de`) then `en-US` if a locale file is absent.
-Translations are contributed via the [OVOS GitLocalize](https://gitlocalize.com/openvoiceos) platform.
+Translations are contributed via the [OVOS Localize](https://openvoiceos.github.io/ovos-localize/) platform.
 
 ## Entry point
 
