@@ -1,150 +1,96 @@
 # Integration
+<!-- agent-hint
+covers: use from a skill, from Python and through OPM, and how to write another option matcher
+source: ovos_option_matcher_fuzzy/__init__.py, pyproject.toml, test/
+generated: no
+verify: python3 docs/check_examples.py
+see: configuration.md
+-->
 
-## With OVOSSkill.ask_selection (automatic)
+This page shows how a skill or a Python program uses the plugin.
 
-When `ovos-option-matcher-fuzzy-plugin` is installed, `ask_selection` uses it automatically as the default matcher: no skill code changes needed.
+## From a skill
+
+A skill calls `ask_selection` and does not import the plugin.
 
 ```python
 from ovos_workshop.skills.ovos import OVOSSkill
 
+
 class MySkill(OVOSSkill):
     def handle_intent(self, message):
-        choice = self.ask_selection(
-            ["pizza", "pasta", "salad"],
-            dialog="what would you like"
-        )
-        # choice is "pizza", "pasta", "salad", or None
-        if choice:
-            self.speak_dialog("you_chose", {"choice": choice})
+        choice = self.ask_selection(["pizza", "pasta", "salad"],
+                                    dialog="what would you like")
+        if choice is None:
+            self.speak_dialog("did_not_understand")
+            return
+        self.speak_dialog("you_chose", {"choice": choice})
 ```
 
-The user can answer any of:
-- `"pasta"`: fuzzy match
-- `"the second one"` / `"number two"` / `"two"` / `"option 3"`: spoken position, read by numtag
-- `"the last one"`: last.voc
+`ask_selection` speaks the options, asks the question and waits for the answer.
+Then it calls `match_option` with the answer, the options and the language of the skill.
 
-### Per-skill plugin override
+| Situation | Result of `ask_selection` |
+|-----------|---------------------------|
+| the list of options is empty | `None`, with no question |
+| the list has one option | that option, with no question |
+| the user gives no answer | `None` |
+| no stage matches the answer | `None` |
+| the matcher raises an error | `None`, and the error goes to the log |
 
-To use a different plugin for one skill only, set in `settings.json`:
-
-```json
-{
-  "ask_selection_plugin": "my-custom-option-matcher-plugin"
-}
-```
-
-### Global default
-
-To make this plugin the system-wide default in `mycroft.conf`:
-
-```json
-{
-  "skills": {
-    "ask_selection_plugin": "ovos-option-matcher-fuzzy-plugin"
-  }
-}
-```
-
----
-
-## Direct usage from Python
+## From Python
 
 ```python
 from ovos_option_matcher_fuzzy import FuzzyOptionMatcherPlugin
 
 matcher = FuzzyOptionMatcherPlugin()
+options = ["alpha", "beta", "gamma", "delta", "epsilon"]
 
-options = ["red", "green", "blue", "yellow"]
-
-# Fuzzy
-matcher.match_option("something blue", options)           # "blue"
-
-# Ordinal
-matcher.match_option("the first one", options)            # "red"
-matcher.match_option("second", options)                   # "green"
-matcher.match_option("number three", options)             # "blue"
-
-# Cardinal
-matcher.match_option("four", options)                     # "yellow"
-
-# Last-word
-matcher.match_option("the last", options)                 # "yellow"
-
-# No match
-matcher.match_option("I have no idea", options)           # None
+matcher.match_option("the first one", options, lang="en-US")      # "alpha"
+matcher.match_option("third", options, lang="en-US")              # "gamma"
+matcher.match_option("two", options, lang="en-US")                # "beta"
+matcher.match_option("final", options)                            # "epsilon"
+matcher.match_option("die zweite option", options, lang="de-DE")  # "beta"
+matcher.match_option("el primero", options, lang="es-ES")         # "alpha"
+matcher.match_option("troisième", options, lang="fr-FR")          # "gamma"
 ```
 
-### With a custom confidence threshold
+`match_option` returns one of the entries of `options`, or `None`.
+It raises `ValueError` for a language with no `last.voc` file within reach, when stage 1 does not match.
 
-```python
-strict = FuzzyOptionMatcherPlugin(config={"min_conf": 0.85})
-# Stage 1 now requires a very close fuzzy match
-# Last-option and spoken-position stages still work normally when fuzzy fails
-```
-
-Note: when the plugin is loaded by `OVOSSkill._get_selection_engine`, it is instantiated with no config (`cls()`: `ovos_workshop/skills/ovos.py:1964`). A custom `min_conf` is only effective when you instantiate the plugin directly as shown above.
-
-### With explicit language
-
-```python
-matcher.match_option("die zweite", options, lang="de-DE")   # "green"
-matcher.match_option("primera", options, lang="es-ES")      # "red"
-matcher.match_option("troisième", options, lang="fr-FR")    # "blue"
-```
-
-When called through `OVOSSkill.ask_selection`, `lang` is `self.lang`: a canonical BCP-47 tag (e.g. `en-US`, `de-DE`) returned by `standardize_lang_tag`.: `ovos_workshop/skills/ovos.py:2035`
-
----
-
-## Loading via OPM
+## Through OVOS Plugin Manager
 
 ```python
 from ovos_plugin_manager.agents import load_option_matcher_plugin
 
 cls = load_option_matcher_plugin("ovos-option-matcher-fuzzy-plugin")
 matcher = cls(config={"min_conf": 0.7})
-result = matcher.match_option("the third option", ["a", "b", "c"])
-# "c"
 ```
 
----
+## Another option matcher
 
-## Writing your own OptionMatcherEngine plugin
-
-If you need a different matching strategy (neural embeddings, LLM reranking, etc.), implement `OptionMatcherEngine` and register it under `opm.agents.option_matcher`:
+To match in a different way, make a subclass of `OptionMatcherEngine` and implement `match_option`.
 
 ```python
-# my_plugin/__init__.py
 from typing import List, Optional
+
 from ovos_plugin_manager.templates.agents import OptionMatcherEngine
+
 
 class MyOptionMatcher(OptionMatcherEngine):
     def match_option(self, utterance: str, options: List[str],
                      lang: Optional[str] = None) -> Optional[str]:
-        # your logic here
-        ...
+        return utterance if utterance in options else None
 ```
 
+Register the class in the `opm.agents.option_matcher` group:
+
 ```toml
-# pyproject.toml
 [project.entry-points."opm.agents.option_matcher"]
 my-option-matcher-plugin = "my_plugin:MyOptionMatcher"
 ```
 
-Skills pick it up via `ask_selection_plugin: "my-option-matcher-plugin"` in `settings.json` or `mycroft.conf`.
+Then set `ask_selection_plugin` to `my-option-matcher-plugin`, as [Configuration](configuration.md) shows.
 
 ---
-
-## Handling `None` returns
-
-`match_option` returns `None` when no stage matches. `ask_selection` propagates this as `None` to the skill. Always handle it:
-
-```python
-choice = self.ask_selection(options, dialog="which_option")
-if choice is None:
-    self.speak_dialog("did_not_understand")
-    return
-```
-
----
-[← Localization](localization.md) · [Home](index.md)
+[← Prev](localization.md) · [Home](index.md)
