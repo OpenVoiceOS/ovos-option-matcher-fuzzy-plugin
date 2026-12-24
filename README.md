@@ -23,6 +23,7 @@ Run the command in the environment that runs OpenVoiceOS, then restart OpenVoice
 
 A skill calls the plugin through `OVOSSkill.ask_selection`.
 This method loads option matcher plugins in `ovos-workshop` 8.2.0a1 and later releases, and those releases depend on this plugin.
+`ovos-workshop` 8.0.0, a stable release, does not load option matcher plugins.
 
 ## Configuration
 
@@ -70,7 +71,6 @@ For this reason, "second to last" picks the last option ([issue 13](https://gith
 
 | Page | What you get there |
 |------|--------------------|
-| [Documentation index](docs/index.md) | all pages of this repository, in reading order |
 | [How it works](docs/how-it-works.md) | the three matching stages and their limits |
 | [Configuration](docs/configuration.md) | the threshold and the plugin selection |
 | [Localization](docs/localization.md) | the languages and how to change the words |

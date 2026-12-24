@@ -48,4 +48,4 @@ python3 docs/check_examples.py
 
 - Change a `last.voc` file in the two locale folders.
 - Do not edit `version.py`.
-- A new example line `matcher.match_option(...)  # result` needs a test that asserts that result.
+- Each example line `matcher.match_option(...)  # result` needs a test that asserts that result.

@@ -100,12 +100,24 @@ def check_defaults():
                 rows += 1
                 check(f"| `{default}` |" in line, f"{page.name}: min_conf default is {default}")
     check(rows == 2, f"expected 2 min_conf rows, found {rows}")
+    how = (ROOT / "docs" / "how-it-works.md").read_text(encoding="utf-8")
+    check(f"The default `min_conf` is `{default}`." in how, f"how-it-works.md: min_conf default is {default}")
     print(f"min_conf default {default} compared with {rows} table rows")
 
 
 def check_entry_point():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    name = next(iter(project["entry-points"]["opm.agents.option_matcher"]))
+    group = "opm.agents.option_matcher"
+    name = next(iter(project["entry-points"][group]))
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    config = (ROOT / "docs" / "configuration.md").read_text(encoding="utf-8")
+    integration = (ROOT / "docs" / "integration.md").read_text(encoding="utf-8")
+    check(f"| `skills.ask_selection_plugin` | `mycroft.conf` | `{name}` |" in readme,
+          f"README.md: default plugin is {name}")
+    check(f"The entry point name is `{name}`, in the group `{group}`." in config,
+          f"configuration.md: entry point is {name} in {group}")
+    check(f"3. `{name}`." in config, f"configuration.md: fallback is {name}")
+    check(f'[project.entry-points."{group}"]' in integration, f"integration.md: group is {group}")
     count = 0
     for page in PAGES:
         text = page.read_text(encoding="utf-8")
