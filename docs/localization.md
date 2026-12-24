@@ -38,7 +38,7 @@ numtag reads the positions, so a wrong number reading is corrected in [numtag](h
 | `sv-SE` | Swedish | `sista`, `senaste` |
 
 For a language that is not supported, only the similarity stage works.
-An answer that this stage does not match raises `ValueError`, so `ask_selection` returns `None`.
+An answer that this stage does not match raises `ValueError`, so `ask_selection` returns `None` ([issue 16](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/issues/16)).
 
 ## Lookup
 

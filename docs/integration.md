@@ -56,7 +56,7 @@ matcher.match_option("troisième", options, lang="fr-FR")          # "gamma"
 ```
 
 `match_option` returns one of the entries of `options`, or `None`.
-It raises `ValueError` for a language with no `last.voc` file within reach, when stage 1 does not match.
+It raises `ValueError` for a language with no `last.voc` file within reach, when stage 1 does not match ([issue 16](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/issues/16)).
 
 ## Through OVOS Plugin Manager
 

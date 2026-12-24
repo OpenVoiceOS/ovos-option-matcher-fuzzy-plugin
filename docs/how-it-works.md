@@ -48,7 +48,7 @@ A word that contains an entry also matches: "finally" contains "final".
 An answer that means "second to last" also picks the last option ([issue 13](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/issues/13)).
 
 A language without a `last.voc` file within reach raises `ValueError` at this stage.
-Stage 3 does not run then.
+Stage 3 does not run then ([issue 16](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/issues/16)).
 See [Localization](localization.md).
 
 ## Stage 3: position
