@@ -1,101 +1,88 @@
 # How it works
+<!-- agent-hint
+covers: the three matching stages of match_option, their order and their limits
+source: ovos_option_matcher_fuzzy/__init__.py, test/test_fuzzy_option_matcher.py
+generated: no
+verify: python3 docs/check_examples.py
+see: localization.md, configuration.md
+-->
 
-`FuzzyOptionMatcherPlugin.match_option(utterance, options, lang)` runs three stages in order. The first stage that produces a match returns immediately. If nothing matches, `None` is returned.
+This page shows how `match_option(utterance, options, lang)` picks an option.
+Read it to learn why an answer gives a certain result.
+
+The method runs three stages in order.
+The first stage that finds an option returns it.
+When `lang` is not given, the method uses `en-US`.
+
+```mermaid
+flowchart TD
+    A[utterance] --> B{similarity of the best option is min_conf or more?}
+    B -- yes --> C[return that option]
+    B -- no --> D{utterance contains a last.voc entry?}
+    D -- yes --> E[return the last option]
+    D -- no --> F{numtag finds a position from 1 to the option count?}
+    F -- yes --> G[return the option at that position]
+    F -- no --> H[return None]
+```
+
+`options` must hold at least one entry.
+
+## Stage 1: similarity
+
+The plugin calls `match_one` from `ovos_utils.parse` with its default strategy.
+That strategy is the ratio of `difflib.SequenceMatcher`, from 0 to 1.
+The plugin returns the option with the highest ratio when the ratio is `min_conf` or more.
+The default `min_conf` is `0.65`.
+
+The comparison is case-sensitive and works on characters.
+It does not use the language, and it does not know synonyms.
+This stage runs first, so a similar option wins over a position in the same answer.
+
+## Stage 2: words for "last"
+
+The plugin reads `last.voc` for the language.
+If the lowercase utterance contains one of the entries, the plugin returns the last option.
+
+The test is a substring test.
+A word that contains an entry also matches: "finally" contains "final".
+An answer that means "second to last" also picks the last option ([issue 13](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/issues/13)).
+
+A language without a `last.voc` file within reach raises `ValueError` at this stage.
+Stage 3 does not run then ([issue 16](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/issues/16)).
+See [Localization](localization.md).
+
+## Stage 3: position
+
+The plugin calls `numtag.tag_numbers(utterance, lang)`.
+The call returns the numbers in the utterance, in reading order.
+The plugin takes the first number that meets all these conditions:
+
+- It is an ordinal or a cardinal number.
+- It is a whole number from 1 to the number of options.
+- numtag does not mark it as an article. In "uma guitarra", "uma" names no position.
+
+A number that is out of range picks nothing.
+In "uma guitarra, a segunda opção", the article is skipped and "segunda" picks the second option.
+
+```python
+from ovos_option_matcher_fuzzy import FuzzyOptionMatcherPlugin
+
+matcher = FuzzyOptionMatcherPlugin()
+options = [f"item {i}" for i in range(1, 21)]
+
+matcher.match_option("number seventeen", options, lang="en-US")     # "item 17"
+matcher.match_option("o número dezassete", options, lang="pt-PT")   # "item 17"
+matcher.match_option("nummer siebzehn", options, lang="de-DE")      # "item 17"
+```
+
+With ten options, "number seventeen" gives `None`:
+
+```python
+options = [f"item {i}" for i in range(1, 11)]
+
+matcher.match_option("number seventeen", options, lang="en-US")     # None
+matcher.match_option("option 7", options, lang="en-US")             # "item 7"
+```
 
 ---
-
-## Stage 1: Fuzzy match
-
-Uses [rapidfuzz](https://github.com/maxbachmann/RapidFuzz) `WRatio` similarity (via `ovos_utils.parse.match_one`) to score the utterance against every option. If the best score is ≥ `min_conf` (default `0.65`), that option is returned.
-
-```
-utterance: "I want pasta please"
-options:   ["pizza", "pasta", "salad"]
-
-WRatio("I want pasta please", "pizza") → 0.47
-WRatio("I want pasta please", "pasta") → 0.72  ← best, ≥ 0.65 → return "pasta"
-WRatio("I want pasta please", "salad") → 0.41
-```
-
-This handles synonyms, paraphrasing, filler words, and minor misspellings without any language-specific logic.
-
-**When it fails**: the score falls below `min_conf`: typically when the user gives a reference ("the second one") rather than naming the option directly.
-
----
-
-## Stage 2: Last-option vocab
-
-Checks whether any word or phrase from `locale/<lang>/last.voc` appears in the utterance. If so, returns `options[-1]`.
-
-```
-utterance: "the last one please"
-last.voc (en-US): final, last, latest
-
-"last" found → return options[-1]
-```
-
-`last.voc` is translated for every supported language. For German, it contains *letzte*, *letzten*, and other forms. For Spanish, it contains *final*, *último*, and other forms.
-
----
-
-## Stage 3: Spoken position
-
-Calls `numtag.tag_numbers(utterance, lang)`, which returns every number in the utterance in reading order, with its value, its kind, a confidence and its reasons. The first mention that meets all of these conditions picks the option at that position:
-
-- The kind is ordinal or cardinal.
-- The value is a whole number from 1 to `len(options)`.
-- The reasons do not include `numtag.Reason.ARTICLE`. numtag gives that reason to an article next to its noun ("uma guitarra", "una guitarra", "einer Gitarre"), which names no position.
-
-```
-utterance: "number seventeen"
-options:   20 entries
-
-tag_numbers("number seventeen", "en-US") → "seventeen", 17, cardinal, 1.0
-1 ≤ 17 ≤ 20 → return options[16]
-```
-
-A number out of range picks nothing: "number seventeen" with ten options returns `None`. numtag reads whole words, so "seven" inside "seventeen" is no match. It also reads digits ("option 7") and long ordinals ("the twenty first", "a vigésima primeira", "die einundzwanzigste").
-
-In "the second one", "second" comes before "one", so the pick is position 2.
-
----
-
-## Fallback behaviour summary
-
-```
-match_option("the second one", ["pizza", "pasta", "salad"])
-
-Stage 1: WRatio("the second one", "pizza") = 0.38 < 0.65 → no
-         WRatio("the second one", "pasta") = 0.41 < 0.65 → no
-         WRatio("the second one", "salad") = 0.35 < 0.65 → no
-Stage 2: "last"/"final"/"latest" not in "the second one" → no
-Stage 3: numtag reads "second", ordinal 2 → "pasta" (match)
-```
-
-```
-match_option("something random", ["pizza", "pasta", "salad"])
-
-Stage 1: all scores < 0.65 → no
-Stage 2: no last-vocab hit → no
-Stage 3: numtag reads no number → no
-→ return None
-```
-
----
-
-## Configuration effect on stages
-
-`min_conf` only affects Stage 1. Stages 2-3 always run if Stage 1 fails, regardless of `min_conf`.
-
-Setting `min_conf: 0.0` causes Stage 1 to always return the highest-scoring option (never falls through to the later stages). Setting `min_conf: 1.0` disables fuzzy matching entirely.
-
----
-
-## Source reference
-
-- `FuzzyOptionMatcherPlugin.match_option`: `ovos_option_matcher_fuzzy/__init__.py:92`
-- `_load_last_vocab(lang)`: loads and caches `last.voc`: `ovos_option_matcher_fuzzy/__init__.py:31`
-- `_candidate_langs(lang)`: returns `[lang, lang.split("-")[0], "en-us"]` as lookup priority: `ovos_option_matcher_fuzzy/__init__.py:25`
-
----
-[Home](index.md) · [Configuration →](configuration.md)
+[Home](index.md) · [Next →](configuration.md)

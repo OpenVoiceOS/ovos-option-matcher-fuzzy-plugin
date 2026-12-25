@@ -1,48 +1,59 @@
 # Configuration
+<!-- agent-hint
+covers: the min_conf key, the constructor config and the keys that select an option matcher
+source: ovos_option_matcher_fuzzy/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: how-it-works.md, integration.md
+-->
 
-## Config keys
+This page lists the settings of the plugin and the keys that select it.
 
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `min_conf` | `float` | `0.65` | Fuzzy-match confidence threshold (0-1). The utterance must score at least this high against an option for Stage 1 to return it. Scores below this fall through to the last-option and spoken-position stages. |
+## Plugin key
 
-`min_conf` is read from `self.config` inside `FuzzyOptionMatcherPlugin.match_option`: `ovos_option_matcher_fuzzy/__init__.py:105`.
+| Key | Type | Default | Effect |
+|-----|------|---------|--------|
+| `min_conf` | number | `0.65` | stage 1 returns an option when its similarity is this value or more |
 
----
-
-## Passing config
-
-The `config` dict is set at instantiation time via `FuzzyOptionMatcherPlugin(config={...})`.
-
-When the plugin is loaded automatically by `OVOSSkill.ask_selection`, it is instantiated with no arguments (`cls()`: `ovos_workshop/skills/ovos.py:1964`), so `min_conf` is always `0.65` in that path. To use a custom threshold, switch to a different plugin entry point or use the plugin directly.
-
-**Direct instantiation with a custom threshold:**
+The plugin reads this key from the `config` argument of the class:
 
 ```python
 from ovos_option_matcher_fuzzy import FuzzyOptionMatcherPlugin
 
-matcher = FuzzyOptionMatcherPlugin(config={"min_conf": 0.80})
-result = matcher.match_option("rock", ["jazz", "rock", "classical"])
-# "rock"
+matcher = FuzzyOptionMatcherPlugin(config={"min_conf": 0.85})
 ```
 
----
+A skill does not set it in this way.
+`OVOSSkill.ask_selection` creates the plugin with no config, then writes its own `min_conf` argument to it.
+The default of that argument is also `0.65`.
+To change the threshold in a skill, pass the argument:
 
-## Switching the plugin per-skill
-
-To use a different `OptionMatcherEngine` plugin for one skill only, set `ask_selection_plugin` in that skill's `settings.json`:
-
-```json
-{
-  "ask_selection_plugin": "my-custom-option-matcher-plugin"
-}
+```python
+choice = self.ask_selection(options, dialog="which_one", min_conf=0.85)
 ```
 
-`OVOSSkill._get_selection_engine` checks `settings.json` first, then `mycroft.conf` `skills.ask_selection_plugin`, then defaults to `"ovos-option-matcher-fuzzy-plugin"`: `ovos_workshop/skills/ovos.py:1957-1959`.
+A `min_conf` entry in `mycroft.conf` or in `settings.json` has no effect.
 
-## Setting the global default
+## Values
 
-To make this plugin the system-wide default in `mycroft.conf`:
+| Value | Effect on stage 1 |
+|-------|-------------------|
+| `0` | it returns the most similar option for each answer, so stages 2 and 3 never run |
+| a higher value | it accepts less, and more answers go to stages 2 and 3 |
+| `1` | it accepts only an answer that is equal to an option, with the same case |
+
+`min_conf` has no effect on stages 2 and 3.
+
+## Select the plugin
+
+The entry point name is `ovos-option-matcher-fuzzy-plugin`, in the group `opm.agents.option_matcher`.
+`ask_selection` takes the first of these values that is set:
+
+1. `ask_selection_plugin` in the `settings.json` of the skill.
+2. `skills.ask_selection_plugin` in `mycroft.conf`.
+3. `ovos-option-matcher-fuzzy-plugin`.
+
+For all skills:
 
 ```json
 {
@@ -52,21 +63,21 @@ To make this plugin the system-wide default in `mycroft.conf`:
 }
 ```
 
+For one skill, in its `settings.json`:
+
+```json
+{
+  "ask_selection_plugin": "ovos-option-matcher-fuzzy-plugin"
+}
+```
+
+If the named plugin does not load, `ask_selection` logs an error and uses this plugin.
+
+## Language
+
+`match_option` takes the language from its `lang` argument, and uses `en-US` without one.
+It does not read a `lang` key from its config.
+`ask_selection` passes the language of the skill.
+
 ---
-
-## Choosing `min_conf`
-
-| Value | Behaviour |
-|-------|-----------|
-| `0.0` | Stage 1 always matches (highest-scoring option returned regardless of relevance). Skips the later stages entirely. |
-| `0.5` | Lenient: accepts rough paraphrases. May produce false positives. |
-| `0.65` | **Default.** Good balance for typical short option labels. |
-| `0.80` | Strict: user must name the option closely. The spoken-position stage handles ordinal references. |
-| `1.0` | Stage 1 disabled: only the last-option and spoken-position stages match. |
-
-Lower values reduce the chance of `None` returns but increase the risk of wrong matches when options are similar (e.g. `["small", "smaller", "smallest"]`).
-
----
-
----
-[← How it works](how-it-works.md) · [Home](index.md) · [Localization →](localization.md)
+[← Prev](how-it-works.md) · [Home](index.md) · [Next →](localization.md)

@@ -1,99 +1,77 @@
 # Localization
+<!-- agent-hint
+covers: the languages, the words for "last", the language lookup and how to change the words
+source: ovos_option_matcher_fuzzy/locale/, ovos_option_matcher_fuzzy/__init__.py, locale/
+generated: no
+verify: python3 docs/check_examples.py
+see: how-it-works.md
+-->
 
-The plugin ships one `.voc` file per language, `last.voc`, for 15 languages. It lives under `locale/<lang>/` and is loaded at runtime. Number words and ordinals come from [numtag](https://github.com/TigreGotico/numtag), so a missing or wrong number reading is fixed in numtag, not here.
+This page lists the languages of the plugin and shows how to change their words.
 
----
+The plugin has one word file for each language, `last.voc`, with the words for "last".
+numtag reads the positions, so a wrong number reading is corrected in [numtag](https://github.com/TigreGotico/numtag).
 
-## Supported languages
+## Languages
 
-| Tag | Language |
-|-----|----------|
-| `ca-ES` | Catalan |
-| `cs-CZ` | Czech |
-| `da-DK` | Danish |
-| `de-DE` | German |
-| `en-US` | English |
-| `es-ES` | Spanish |
-| `eu-ES` | Basque |
-| `fr-FR` | French |
-| `gl-ES` | Galician |
-| `it-IT` | Italian |
-| `nl-NL` | Dutch |
-| `pl-PL` | Polish |
-| `pt-BR` | Portuguese (Brazil) |
-| `pt-PT` | Portuguese (Portugal) |
-| `sv-SE` | Swedish |
+| Tag | Language | Entries in `last.voc` |
+|-----|----------|-----------------------|
+| `pt-PT` | Portuguese (Portugal) | `final`, `último` |
+| `pt-BR` | Portuguese (Brazil) | `final`, `último` |
+| `es-CO` | Spanish (Colombia) | no file, reads `es-ES` |
+| `fr-FR` | French | `dernier`, `dernière`, `final`, `finale` |
+| `it-IT` | Italian | `ultimo`, `ultima`, `finale` |
+| `de-DE` | German | `letzte`, `letzten`, `letzter`, `letztes`, `letztem`, `abschließend`, `ende` |
+| `nl-NL` | Dutch | `laatste`, `laatst`, `finale` |
+| `da-DK` | Danish | `sidst`, `endelig` |
+| `kab` | Kabyle | not supported |
+| `hi-IN` | Hindi | not supported |
+| `bn-IN` | Bengali | not supported |
+| `mwr` | Marwari | not supported |
+| `ca-ES` | Catalan | `final`, `acaba` |
+| `cs-CZ` | Czech | `poslední` |
+| `en-US` | English | `final`, `last`, `latest` |
+| `es-ES` | Spanish | `final`, `último` |
+| `eu-ES` | Basque | `azken` |
+| `gl-ES` | Galician | `derradeiro`, `último` |
+| `pl-PL` | Polish | `ostatni`, `ostatnim`, `końcówka` |
+| `sv-SE` | Swedish | `sista`, `senaste` |
 
----
+For a language that is not supported, only the similarity stage works.
+An answer that this stage does not match raises `ValueError`, so `ask_selection` returns `None` ([issue 16](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/issues/16)).
 
-## File structure
+## Lookup
 
-```
-locale/
-  en-US/
-    last.voc        ← words meaning "last/final"
-```
+The plugin standardizes the language tag.
+If a folder has that tag, the plugin reads it.
+If not, `ovos_spec_tools.language.closest_lang` picks the closest folder.
+A tag with no region counts as its default region: `pt` reads `pt-PT`.
+If no folder is close enough, the lookup raises `ValueError`.
 
-**The filename is canonical English**: do not rename it. Only the content is translated.
+The plugin keeps the words of a language in memory after the first read.
 
-Each file contains one word or phrase per line, lowercase. Blank lines and leading/trailing whitespace are ignored.
+## Change the words
 
----
+The plugin reads `ovos_option_matcher_fuzzy/locale/<tag>/last.voc`.
+The folder `locale/` at the root of the repository holds a copy, which the package does not include.
+[OVOS Localize](https://openvoiceos.github.io/ovos-localize/) reads the root copy.
+A change in the root copy has no effect on the plugin, so make the same change in the two files.
 
-## How lookup works
+Rules for the file:
 
-For a given `lang` (e.g. `"de-DE"`), the plugin reads `locale/de-DE/<file>.voc` when that directory ships. Otherwise it reads the closest shipped directory, as `ovos_spec_tools.language.closest_lang` picks it. A tag with no region is measured from its default region, the region where the language first appeared: `pt` resolves to `pt-PT`, not `pt-BR`. When no directory is within a distance of 10, the lookup raises `ValueError`.
+- Write one word or phrase on each line.
+- The plugin removes the spaces around a line and ignores blank lines.
+- The match ignores case, but it keeps accents. Write each word as speech-to-text writes it.
+- Do not change the file name.
+- An entry matches inside longer words, so do not add a short entry that is part of a common word.
 
-Locale folder names use canonical BCP-47 casing (e.g. `en-US`, `de-DE`, `pt-BR`). The `lang` value passed by `OVOSSkill.ask_selection` comes from `self.lang`, which is already normalized by `standardize_lang_tag` and matches this casing.: `ovos_workshop/skills/ovos.py:2035`
+## Add a language
 
-Results are cached per language tag in memory (`lru_cache`) so file I/O only happens once per process.
-
----
-
-## Adding a new language
-
-1. Create the directory using canonical BCP-47 casing (language subtag lowercase, region subtag uppercase):
-   ```bash
-   mkdir locale/xx-XX
-   ```
-
-2. Copy English as a starting point:
-   ```bash
-   cp locale/en-US/* locale/xx-XX/
-   ```
-
-3. Translate every line. Keep one entry per line.
-
-4. **`last.voc`**: include all common words and inflected forms meaning "last", "final", or "latest" in the target language.
-
-5. Check that numtag reads number words in the language. If it does not, the fix goes to numtag.
-
-6. Submit a PR or contribute via [OVOS Localize](https://openvoiceos.github.io/ovos-localize/).
-
----
-
-## Improving an existing language
-
-Open `locale/<lang>/last.voc` and add missing:
-- Inflected forms (plurals, gendered variants, case endings)
-- Regional variants (e.g. `pt-BR` vs `pt-PT`)
-
-Run the tests after editing to verify nothing regresses:
-
-```bash
-uv run pytest test/ -v
-```
+1. Make `ovos_option_matcher_fuzzy/locale/<tag>/last.voc`, with a tag such as `da-DK`.
+2. Put the same file in `locale/<tag>/`.
+3. Make sure that numtag reads numbers in the language.
+4. Add the language to the table on this page.
+5. Run the tests and `python3 docs/check_examples.py`.
 
 ---
-
-## Translation rules
-
-| Rule | Detail |
-|------|--------|
-| One entry per line | No commas, semicolons, or pipes |
-| Lowercase only | The plugin lowercases the utterance before matching |
-| No diacritics stripping | Include the exact Unicode form users would say |
-| Filename unchanged | Always `last.voc`: never translate the filename |
-
----
-[← Configuration](configuration.md) · [Home](index.md) · [Integration →](integration.md)
+[← Prev](configuration.md) · [Home](index.md) · [Next →](integration.md)
