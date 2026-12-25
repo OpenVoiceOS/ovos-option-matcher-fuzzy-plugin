@@ -1,5 +1,50 @@
 # Changelog
 
+## [0.0.5a2](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.5a2) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0.0.5a1...0.0.5a2)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#17](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/17) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- chore: remove GitLocalize from the documentation [\#15](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/15) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.5a1](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.5a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0.0.4a1...0.0.5a1)
+
+**Merged pull requests:**
+
+- fix\(locale\): resolve a bare tag to its default region through ovos-spec-tools [\#10](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/10) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.4a1](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.4a1) (2026-11-16)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0.0.3a1...0.0.4a1)
+
+**Merged pull requests:**
+
+- fix: read option positions with numtag [\#11](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/11) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.3a1](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.3a1) (2026-10-20)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0.0.2a1...0.0.3a1)
+
+**Merged pull requests:**
+
+- fix: allow ovos-plugin-manager 3 [\#8](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/8) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.0.2a1](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.2a1) (2026-07-31)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0.0.1...0.0.2a1)
+
+**Merged pull requests:**
+
+- docs: rewrite README in Simplified Technical English [\#6](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/6) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.0.1](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.1) (2026-04-08)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0.0.1a2...0.0.1)
+
 ## [0.0.1a2](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.1a2) (2026-04-08)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0441ff59a90d82e10ab1d8af2d2f9099049c6193...0.0.1a2)

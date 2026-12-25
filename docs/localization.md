@@ -1,139 +1,77 @@
 # Localization
+<!-- agent-hint
+covers: the languages, the words for "last", the language lookup and how to change the words
+source: ovos_option_matcher_fuzzy/locale/, ovos_option_matcher_fuzzy/__init__.py, locale/
+generated: no
+verify: python3 docs/check_examples.py
+see: how-it-works.md
+-->
 
-The plugin ships `.voc` files for 15 languages. All locale files live under `locale/<lang>/` and are loaded at runtime — no code changes are needed to add or improve a language.
+This page lists the languages of the plugin and shows how to change their words.
 
----
+The plugin has one word file for each language, `last.voc`, with the words for "last".
+numtag reads the positions, so a wrong number reading is corrected in [numtag](https://github.com/TigreGotico/numtag).
 
-## Supported languages
+## Languages
 
-| Tag | Language | Ordinal/cardinal voc | Multi-word phrases | `last.voc` |
-|-----|----------|---------------------|--------------------|------------|
-| `ca-ES` | Catalan | ✓ | — | ✓ |
-| `cs-CZ` | Czech | ✓ | — | ✓ |
-| `da-DK` | Danish | ✓ | — | ✓ |
-| `de-DE` | German | ✓ | ✓ | ✓ |
-| `en-US` | English | ✓ | ✓ | ✓ |
-| `es-ES` | Spanish | ✓ | ✓ | ✓ |
-| `eu-ES` | Basque | ✓ | — | ✓ |
-| `fr-FR` | French | ✓ | ✓ | ✓ |
-| `gl-ES` | Galician | ✓ | — | ✓ |
-| `it-IT` | Italian | ✓ | — | ✓ |
-| `nl-NL` | Dutch | ✓ | — | ✓ |
-| `pl-PL` | Polish | ✓ | — | ✓ |
-| `pt-BR` | Portuguese (Brazil) | ✓ | — | ✓ |
-| `pt-PT` | Portuguese (Portugal) | ✓ | — | ✓ |
-| `sv-SE` | Swedish | ✓ | — | ✓ |
+| Tag | Language | Entries in `last.voc` |
+|-----|----------|-----------------------|
+| `pt-PT` | Portuguese (Portugal) | `final`, `último` |
+| `pt-BR` | Portuguese (Brazil) | `final`, `último` |
+| `es-CO` | Spanish (Colombia) | no file, reads `es-ES` |
+| `fr-FR` | French | `dernier`, `dernière`, `final`, `finale` |
+| `it-IT` | Italian | `ultimo`, `ultima`, `finale` |
+| `de-DE` | German | `letzte`, `letzten`, `letzter`, `letztes`, `letztem`, `abschließend`, `ende` |
+| `nl-NL` | Dutch | `laatste`, `laatst`, `finale` |
+| `da-DK` | Danish | `sidst`, `endelig` |
+| `kab` | Kabyle | not supported |
+| `hi-IN` | Hindi | not supported |
+| `bn-IN` | Bengali | not supported |
+| `mwr` | Marwari | not supported |
+| `ca-ES` | Catalan | `final`, `acaba` |
+| `cs-CZ` | Czech | `poslední` |
+| `en-US` | English | `final`, `last`, `latest` |
+| `es-ES` | Spanish | `final`, `último` |
+| `eu-ES` | Basque | `azken` |
+| `gl-ES` | Galician | `derradeiro`, `último` |
+| `pl-PL` | Polish | `ostatni`, `ostatnim`, `końcówka` |
+| `sv-SE` | Swedish | `sista`, `senaste` |
 
-Languages marked **"Multi-word phrases ✓"** have entries like "second one", "número dos" in their ordinal `.voc` files. Languages without them rely on single-word ordinals and the numeric fallback stage.
+For a language that is not supported, only the similarity stage works.
+An answer that this stage does not match raises `ValueError`, so `ask_selection` returns `None` ([issue 16](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/issues/16)).
 
----
+## Lookup
 
-## File structure
+The plugin standardizes the language tag.
+If a folder has that tag, the plugin reads it.
+If not, `ovos_spec_tools.language.closest_lang` picks the closest folder.
+A tag with no region counts as its default region: `pt` reads `pt-PT`.
+If no folder is close enough, the lookup raises `ValueError`.
 
-```
-locale/
-  en-US/
-    last.voc        ← words meaning "last/final"
-    first.voc       ← words/phrases for position 1
-    one.voc         ← cardinal words for position 1
-    second.voc      ← words/phrases for position 2
-    two.voc
-    third.voc
-    three.voc
-    fourth.voc
-    four.voc
-    fifth.voc
-    five.voc
-    sixth.voc
-    six.voc
-    seventh.voc
-    seven.voc
-    eighth.voc
-    eight.voc
-    ninth.voc
-    nine.voc
-    tenth.voc
-    ten.voc
-```
+The plugin keeps the words of a language in memory after the first read.
 
-**Filenames are canonical English** — do not rename them. Only the content is translated.
+## Change the words
 
-Each file contains one word or phrase per line, lowercase. Blank lines and leading/trailing whitespace are ignored.
+The plugin reads `ovos_option_matcher_fuzzy/locale/<tag>/last.voc`.
+The folder `locale/` at the root of the repository holds a copy, which the package does not include.
+[OVOS Localize](https://openvoiceos.github.io/ovos-localize/) reads the root copy.
+A change in the root copy has no effect on the plugin, so make the same change in the two files.
 
----
+Rules for the file:
 
-## How lookup works
+- Write one word or phrase on each line.
+- The plugin removes the spaces around a line and ignores blank lines.
+- The match ignores case, but it keeps accents. Write each word as speech-to-text writes it.
+- Do not change the file name.
+- An entry matches inside longer words, so do not add a short entry that is part of a common word.
 
-For a given `lang` (e.g. `"de-DE"`), the plugin tries:
+## Add a language
 
-1. `locale/de-DE/<file>.voc`
-2. `locale/de/<file>.voc` (language prefix without region)
-3. `locale/en-US/<file>.voc` (hard fallback)
-
-Locale folder names use canonical BCP-47 casing (e.g. `en-US`, `de-DE`, `pt-BR`). The `lang` value passed by `OVOSSkill.ask_selection` comes from `self.lang`, which is already normalized by `standardize_lang_tag` and matches this casing. — `ovos_workshop/skills/ovos.py:2035`
-
-Results are cached per language tag in memory (`lru_cache`) so file I/O only happens once per process.
-
----
-
-## Adding a new language
-
-1. Create the directory using canonical BCP-47 casing (language subtag lowercase, region subtag uppercase):
-   ```bash
-   mkdir locale/xx-XX
-   ```
-
-2. Copy English as a starting point:
-   ```bash
-   cp locale/en-US/* locale/xx-XX/
-   ```
-
-3. Translate every line in every file. Keep one entry per line.
-
-4. **`last.voc`** — include all common words and inflected forms meaning "last", "final", or "latest" in the target language.
-
-5. **Ordinal files** (`first.voc` … `tenth.voc`) — include:
-   - The ordinal word(s) in all grammatical forms (gender, case, etc.)
-   - Multi-word phrases: `"<ordinal> one"`, `"number <cardinal>"`, `"option <cardinal>"` translated naturally.
-
-   Example `de-DE/second.voc`:
-   ```
-   zweite
-   zweiten
-   zweitem
-   zweiter
-   zweites
-   zweite option
-   nummer zwei
-   ```
-
-6. **Cardinal files** (`one.voc` … `ten.voc`) — include the number word in all forms. These are merged with the ordinal file for the same position.
-
-7. Submit a PR or contribute via [OVOS GitLocalize](https://gitlocalize.com/openvoiceos).
+1. Make `ovos_option_matcher_fuzzy/locale/<tag>/last.voc`, with a tag such as `da-DK`.
+2. Put the same file in `locale/<tag>/`.
+3. Make sure that numtag reads numbers in the language.
+4. Add the language to the table on this page.
+5. Run the tests and `python3 docs/check_examples.py`.
 
 ---
-
-## Improving an existing language
-
-Open the relevant `locale/<lang>/` files and add missing:
-- Inflected forms (plurals, gendered variants, case endings)
-- Regional variants (e.g. `pt-BR` vs `pt-PT`)
-- Multi-word phrases for ordinal files if not yet present
-
-Run the tests after editing to verify nothing regresses:
-
-```bash
-uv run pytest test/ -v
-```
-
----
-
-## Translation rules
-
-| Rule | Detail |
-|------|--------|
-| One entry per line | No commas, semicolons, or pipes |
-| Lowercase only | The plugin lowercases the utterance before matching |
-| No diacritics stripping | Include the exact Unicode form users would say |
-| Filenames unchanged | Always `first.voc`, `one.voc`, etc. — never translate the filename |
-| Multi-word entries encouraged | Include natural phrases like "second one", "option two" — they prevent false positives from short cardinals |
+[← Prev](configuration.md) · [Home](index.md) · [Next →](integration.md)

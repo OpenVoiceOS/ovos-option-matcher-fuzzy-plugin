@@ -1,48 +1,18 @@
-# ovos-option-matcher-fuzzy-plugin
+# Documentation
+<!-- agent-hint
+covers: the reading order of the documentation pages
+source: docs/
+generated: no
+verify: python3 docs/check_examples.py
+see: ../README.md
+-->
 
-Resolves a user's spoken response to one of a predefined list of options.
+The plugin maps a spoken answer to one of the options that a skill offered.
+The [README](../README.md) has the install command.
 
-Used by `OVOSSkill.ask_selection` when the user answers a multiple-choice prompt like *"Would you like pizza, pasta, or salad?"* — the plugin maps what they said back to one of those slots.
-
-## Docs
-
-- [How it works](how-it-works.md) — resolution pipeline, matching stages, examples
-- [Configuration](configuration.md) — `min_conf`, per-skill overrides, mycroft.conf
-- [Localization](localization.md) — adding or improving translations for a language
-- [Integration](integration.md) — using the plugin from skills and custom code
-
-## Quick start
-
-```bash
-pip install ovos-option-matcher-fuzzy-plugin
-# or with numeric-fallback support for positions 11+:
-pip install "ovos-option-matcher-fuzzy-plugin[number-parser]"
-```
-
-```python
-from ovos_option_matcher_fuzzy import FuzzyOptionMatcherPlugin
-
-matcher = FuzzyOptionMatcherPlugin()
-options = ["pizza", "pasta", "salad"]
-
-matcher.match_option("I'll have pasta", options)        # "pasta"
-matcher.match_option("the second one", options)         # "pasta"
-matcher.match_option("number two", options)             # "pasta"
-matcher.match_option("two", options)                    # "pasta"
-matcher.match_option("the last one", options)           # "salad"
-matcher.match_option("something else entirely", options) # None
-```
-
-## Key facts
-
-| | |
-|--|--|
-| **Package** | `ovos-option-matcher-fuzzy-plugin` |
-| **Python module** | `ovos_option_matcher_fuzzy` |
-| **Plugin class** | `FuzzyOptionMatcherPlugin` |
-| **Base class** | `OptionMatcherEngine` (`ovos_plugin_manager.templates.agents`) |
-| **Entry point group** | `opm.agents.option_matcher` |
-| **Entry point name** | `ovos-option-matcher-fuzzy-plugin` |
-| **Required deps** | `ovos-plugin-manager`, `rapidfuzz` |
-| **Optional deps** | `ovos-number-parser` (positions 11+, digit references) |
-| **Languages** | 15 built-in: `ca-ES` `cs-CZ` `da-DK` `de-DE` `en-US` `es-ES` `eu-ES` `fr-FR` `gl-ES` `it-IT` `nl-NL` `pl-PL` `pt-BR` `pt-PT` `sv-SE` — see [Localization](localization.md) |
+| Page | What you get there |
+|------|--------------------|
+| [How it works](how-it-works.md) | the three matching stages, in order, with their limits |
+| [Configuration](configuration.md) | the `min_conf` threshold and the keys that select the plugin |
+| [Localization](localization.md) | the languages, the words for "last" and how to change them |
+| [Integration](integration.md) | use from a skill or from Python, and how to write another matcher |
