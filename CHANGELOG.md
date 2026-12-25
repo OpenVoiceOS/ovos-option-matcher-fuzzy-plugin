@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.5a2](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.5a2) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0.0.5a1...0.0.5a2)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#17](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/17) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- chore: remove GitLocalize from the documentation [\#15](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/15) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.5a1](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.5a1) (2026-12-22)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0.0.4a1...0.0.5a1)
@@ -31,6 +40,20 @@
 **Merged pull requests:**
 
 - docs: rewrite README in Simplified Technical English [\#6](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/6) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.0.1](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.1) (2026-04-08)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0.0.1a2...0.0.1)
+
+## [0.0.1a2](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/tree/0.0.1a2) (2026-04-08)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/compare/0441ff59a90d82e10ab1d8af2d2f9099049c6193...0.0.1a2)
+
+**Merged pull requests:**
+
+- Fix/locales [\#4](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/4) ([JarbasAl](https://github.com/JarbasAl))
+- fix\(i18n\): normalize locale folders to canonical BCP-47 [\#2](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/2) ([JarbasAl](https://github.com/JarbasAl))
+- chore: Configure Renovate [\#1](https://github.com/OpenVoiceOS/ovos-option-matcher-fuzzy-plugin/pull/1) ([renovate[bot]](https://github.com/apps/renovate))
 
 
 
